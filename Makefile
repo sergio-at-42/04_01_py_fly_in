@@ -39,30 +39,40 @@ $(VENV):
 # Execute the main script of Pac-Man with config.json.
 run :$(VENV)
 	$(PYTHON) $(APP) $(MAPS00)
-	make clean
+	$(MAKE) clean
 
 runall : run11 run12 run13 run21 run22 run23 run31 run32 run33 run41
 
 run11 : $(VENV)
 	$(PYTHON) $(APP) $(MAPS11)
+	$(MAKE) clean
 run12 : $(VENV)
 	$(PYTHON) $(APP) $(MAPS12)
+	$(MAKE) clean
 run13 : $(VENV)
 	$(PYTHON) $(APP) $(MAPS13)
+	$(MAKE) clean
 run21 : $(VENV)
 	$(PYTHON) $(APP) $(MAPS21)
+	$(MAKE) clean
 run22 : $(VENV)
 	$(PYTHON) $(APP) $(MAPS22)
+	$(MAKE) clean
 run23 : $(VENV)
 	$(PYTHON) $(APP) $(MAPS23)
+	$(MAKE) clean
 run31 : $(VENV)
 	$(PYTHON) $(APP) $(MAPS31)
+	$(MAKE) clean
 run32 : $(VENV)
 	$(PYTHON) $(APP) $(MAPS32)
+	$(MAKE) clean
 run33 : $(VENV)
 	$(PYTHON) $(APP) $(MAPS33)
+	$(MAKE) clean
 run41 : $(VENV)
 	$(PYTHON) $(APP) $(MAPS41)
+	$(MAKE) clean
 
 
 # Install activity dependencies using pip, uv, pipx, or any other package manager of your choice.

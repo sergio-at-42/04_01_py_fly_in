@@ -1,5 +1,8 @@
+from collections import namedtuple
 from enum import Enum
 
+
+RGBA = namedtuple("RGBA", "r, g, b, a", defaults=[0, 0, 0, 255])
 
 class Color(Enum):
 
@@ -56,6 +59,8 @@ class Color(Enum):
     CURSOROFF = "cursoroff"
     CURSORON = "cursoron"
 
+    alpha: int = 255
+
     def ascii(self) -> str:
         ascii_value: str = "\033[0m"
         match self.value:
@@ -80,7 +85,7 @@ class Color(Enum):
             case "orange":
                 ascii_value = "\033[38;5;208m"  # Orange
             case "purple":
-                ascii_value = "\033[38;5;5m"    # Purple
+                ascii_value = "\033[38;5;95m"    # Purple
             case "brown":
                 ascii_value = "\033[38;5;94m"   # Brown
             case "lime":
@@ -153,3 +158,46 @@ class Color(Enum):
 
     def print(self) -> None:
         print(self.ascii())
+
+    def rgb(self) -> RGBA:
+        rgb_value: RGBA = RGBA()
+        match self.value:
+            case "black" | "bgblack":
+                rgb_value = RGBA(0, 0, 0, self.alpha)       # Black
+            case "red" | "bgred":
+                rgb_value = RGBA(255, 0, 0, self.alpha)       # Red
+            case "green" | "bggreen":
+                rgb_value = RGBA(0, 255, 0, self.alpha)       # Green
+            case "yellow" | "bgyellow":
+                rgb_value = RGBA(255, 255, 0, self.alpha)       # Yellow
+            case "blue" | "bgblue":
+                rgb_value = RGBA(0, 0, 255, self.alpha)       # Blue
+            case "magenta" | "bgmagenta":
+                rgb_value = RGBA(255, 0, 255, self.alpha)       # Magenta
+            case "cyan" | "bgcyan":
+                rgb_value = RGBA(0, 255, 255, self.alpha)       # Cyan
+            case "white" | "bgwhite":
+                rgb_value = RGBA(255, 255, 255, self.alpha)       # White
+            case "orange" | "bgorange":
+                rgb_value = RGBA(255, 128, 0, self.alpha)       # Orange
+            case "purple" | "bgpurple":
+                rgb_value = RGBA(128, 0, 128, self.alpha)       # Purple
+            case "brown" | "bgbrown":
+                rgb_value = RGBA(165, 42, 42, self.alpha)       # Brown
+            case "lime" | "bglime":
+                rgb_value = RGBA(192, 255, 0, self.alpha)       # Lime
+            case "gold" | "bggold":
+                rgb_value = RGBA(255, 215, 0, self.alpha)       # Gold
+            case "maroon" | "bgmaroon":
+                rgb_value = RGBA(64, 32, 0, self.alpha)       # Maroon
+            case "darkred" | "bgdarkred":
+                rgb_value = RGBA(128, 0, 0, self.alpha)       # Darkred
+            case "violet" | "bgviolet":
+                rgb_value = RGBA(238, 130, 238, self.alpha)       # Violet
+            case "crimson" | "bgcrimson":
+                rgb_value = RGBA(220, 20, 60, self.alpha)       # Crimson
+            case "rainbow" | "bgrainbow":
+                rgb_value = RGBA(128, 128, 0, self.alpha)       # Rainbow
+            case _:
+                rgb_value = (0, 0, 0, 0)
+        return (rgb_value)

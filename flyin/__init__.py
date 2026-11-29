@@ -1,13 +1,17 @@
 __version__ = "1.0.0"
 __author__ = "Serge"
 
-__all__ = ["Navigation",
+__all__ = ["RGBA",
+           "Navigation",
            "Drone",
            "Zone",
            "Connection",
            "Link",
            "Parser",
            "DisplayTerm",
+           "DisplayGraph",
+           "Sprite",
+           "SpDrone",
            "Error",
            "MapFileNotFoundError",
            "NoMapFileProvideError",
@@ -29,6 +33,8 @@ __all__ = ["Navigation",
            "SameZoneError",
            "ConnectionExistError"]
 
+from .zone.color import RGBA
+
 from .navigation import Navigation
 
 from .drone import Drone
@@ -42,6 +48,8 @@ from .link import Link
 from .parser import Parser
 
 from .display_term import DisplayTerm
+
+from .display_graph import DisplayGraph, Sprite, SpDrone
 
 from .error import Error, \
     MapFileNotFoundError, \

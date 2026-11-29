@@ -5,6 +5,7 @@ from flyin.zone import Zone, ZoneType, HubType, Color
 from flyin.connection import Connection
 from flyin.link import Link
 from flyin.display_term import DisplayTerm
+from flyin.display_graph import DisplayGraph
 
 
 class Navigation():
@@ -21,6 +22,8 @@ class Navigation():
         print()
         DisplayTerm.print_result()
         print()
+
+        DisplayGraph().display_window()
 
 #################################################################################################################3
 
