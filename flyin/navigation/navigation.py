@@ -1,5 +1,4 @@
 from __future__ import annotations
-
 from flyin.drone import Drone
 from flyin.zone import Zone, ZoneType, HubType, Color
 from flyin.connection import Connection

@@ -9,8 +9,10 @@ class Drone():
     fleet: list[Drone] = []
 
     def __init__(self, pos: Zone | None = None) -> None:
+        from flyin.display_graph.sprite import SpDrone
         Drone.nb_id += 1
         self.id: str = f"D{Drone.nb_id}"
+        self.sprite: SpDrone = SpDrone()
         self.pos: Zone | None = pos
         if self.pos is None:
             self.pos = Zone.start_hub

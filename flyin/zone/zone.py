@@ -1,7 +1,14 @@
 from __future__ import annotations
+from collections import namedtuple
 from .zone_type import ZoneType
 from .hub_type import HubType
 from .color import Color
+
+
+class PixelXY():
+    def __init__(self, xy: tuple[int, int] = (0, 0)):
+        self.x: int = xy[0]
+        self.y: int = xy[1]
 
 
 class Zone():
@@ -23,6 +30,7 @@ class Zone():
         self.hub: HubType = hub
         self.name: str = name
         self.xy: tuple[int, int] = xy
+        self.pixel: PixelXY = PixelXY()
         self.zone_type: ZoneType = zone_type
         self.color: Color = color
         self.max_drones: int = max_drones

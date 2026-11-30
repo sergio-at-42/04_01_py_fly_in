@@ -8,8 +8,8 @@ from pygame.locals import (  # type: ignore
 )
 from flyin import RGBA
 from flyin.zone import Zone, Color
+from flyin.connection import Connection
 from flyin.drone import Drone
-from .sprite import SpDrone
 
 
 class DisplayGraph():
@@ -32,8 +32,26 @@ class DisplayGraph():
         self.window: pygame.Surface = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
         pygame.display.set_caption("Fly-in")
         self.main_area: pygame.Surface = pygame.Surface(self.window.get_size(), pygame.SRCALPHA)
-        
-        
+
+        self.size_zone: int = 48
+        self.decalage: int = self.size_zone + 16 + 16 * Drone.nb_drones if Drone.nb_drones <= 10 else 10
+
+        xs: list[int] = [z.xy[0] for z in Zone.hubs.values()]
+        self.min_x: int = min(xs)
+        delta_x: int = max(xs) - self.min_x if max(xs) - self.min_x != 0 else 1
+        self.ratio_x: int = (self.window.get_width() - (self.decalage * 2)) // delta_x
+
+        ys: list[int] = [z.xy[1] for z in Zone.hubs.values()]
+        self.min_y: int = min(ys)
+        delta_y: int = max(ys) - self.min_y if max(ys) - self.min_y != 0 else 1
+        self.ratio_y: int = ((self.window.get_height() // 2) - (self.decalage * 2)) // delta_y
+
+        self.diagonale: int = (self.window.get_height() // 2) // delta_x
+
+        for z in Zone.hubs.values():
+            z.pixel.x = (z.xy[0] - self.min_x) * self.ratio_x + self.decalage
+            z.pixel.y = (z.xy[1] - self.min_y) * self.ratio_y + self.diagonale * (z.xy[0] - self.min_x) + self.decalage
+
         # RESUME Area creation
         self.resume_area = pygame.Surface((400, 160), pygame.SRCALPHA)
         self.resume_area.fill((0, 96, 0, 128))
@@ -51,26 +69,35 @@ class DisplayGraph():
 
         bg_center_x = int(
             (self.window.get_width() - self.bg_window.get_width()) / 2)
-
+        
         self.clock = pygame.time.Clock()
 
         self.running = True
         self.resume = False
-
-        drone_test = SpDrone()
         
         while self.running:
             # background display
             self.window.blit(self.bg_window, (bg_center_x, 0))
+            self.main_area.fill((0, 0, 0, 0))
+
+            # display connection
+            self.display_connections()
 
             # display zones
             self.display_zones()
 
-            drone_test.anim()
-            self.main_area.blit(drone_test.image, drone_test.rect)
-
+            # display drones
+            self.display_drones()
+            
             # poll for events
             self.events()
+
+            ########################################################################################
+            pygame.draw.line(self.main_area, (255, 128, 0),
+                             (0, self.main_area.get_height() // 2),
+                             (self.main_area.get_width(), self.main_area.get_height() // 2),
+                             width=3)
+            ########################################################################################
 
             # Display the resume area
             if self.resume:
@@ -91,22 +118,44 @@ class DisplayGraph():
 
     def display_zones(self) -> None:
         for z in Zone.hubs.values():
-            x: int = z.xy[0] * 400 + 200
-            y: int = z.xy[1] * 150 + x // 2
-            c: RGBA = z.color.rgb()._replace(a = 128)
-            pygame.draw.circle(self.main_area, c, (x, y), 64)
+            c: RGBA = z.color.rgb()._replace(a = 64)
+            s: int = self.size_zone
+            if z in [Zone.start_hub, Zone.end_hub]:
+                s += 16 * (Drone.nb_drones if Drone.nb_drones <= 6 else 6)
+            else:
+                s += 16 * (z.max_drones if z.max_drones <= 6 else 6)
+            pygame.draw.circle(self.main_area, c, (z.pixel.x, z.pixel.y), s)
+            c = c._replace(a = 192)
+            pygame.draw.circle(self.main_area, c, (z.pixel.x, z.pixel.y), s, width=16)
+            c = c._replace(a = 255)
+            pygame.draw.circle(self.main_area, c, (z.pixel.x, z.pixel.y), s, width=4)
 
-    @classmethod
-    def display_drones_positions(cls) -> None:
-        if len(Drone.fleet) < 1:
-            print(">>>>>>   Fleet is empty   <<<<<<")
-        else:
-            for d in Drone.fleet:
-                print(f"{d.id}-", end="")
-                print(d.pos.color.ascii(), end="") # type: ignore
-                print(f"{d.pos.name}", end="") # type: ignore
-                print(Color.NONE.ascii(), end=" ")
-            print()
+    def display_connections(self) -> None:
+        for l in Connection.network.values():
+            c: RGBA = l.zone1.color.rgb()._replace(a = 192)
+            pygame.draw.line(self.main_area, c,
+                             (l.zone1.pixel.x, l.zone1.pixel.y),
+                             (l.zone2.pixel.x, l.zone2.pixel.y),
+                             width=16)
+            c: RGBA = l.zone1.color.rgb()._replace(a = 128)
+            pygame.draw.line(self.main_area, c,
+                             (l.zone1.pixel.x, l.zone1.pixel.y),
+                             (l.zone2.pixel.x, l.zone2.pixel.y),
+                             width=8)
+
+    def display_drones(self) -> None:
+        nb_d: int = 0
+        for d in Drone.fleet:
+            x: int = d.pos.pixel.x
+            y: int = d.pos.pixel.y
+            if d.pos in [Zone.start_hub, Zone.end_hub]:
+                x -= nb_d * 16
+                y -= nb_d * 16
+                nb_d += 1
+            d.sprite.anim()
+            d.sprite.rect.x = x
+            d.sprite.rect.y = y
+            self.main_area.blit(d.sprite.image, d.sprite.rect)
 
     @classmethod
     def print_result(cls) -> None:

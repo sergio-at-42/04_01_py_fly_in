@@ -2,6 +2,7 @@ __version__ = "1.0.0"
 __author__ = "Serge"
 
 __all__ = ["RGBA",
+           "PixelXY",
            "Navigation",
            "Drone",
            "Zone",
@@ -39,7 +40,7 @@ from .navigation import Navigation
 
 from .drone import Drone
 
-from .zone import Zone
+from .zone import Zone, PixelXY
 
 from .connection import Connection
 

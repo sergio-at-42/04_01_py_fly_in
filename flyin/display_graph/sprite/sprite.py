@@ -5,10 +5,13 @@ import pygame  # type: ignore
 class Sprite(pygame.sprite.Sprite):  # type: ignore
     
     def __init__(self) -> None:
+        pygame.init()
         # Call the parent class (Sprite) constructor
         pygame.sprite.Sprite.__init__(self)
         self.sprite_dir: str = "flyin/display_graph/sprite/"
         self.tardis: str = "tardis.png"
+
+    def anim(self) -> None:
         self.image = pygame.image.load(
             f"{self.sprite_dir}{self.tardis}").convert_alpha()
         self.rect = self.image.get_rect()
@@ -55,5 +58,3 @@ class SpDrone(Sprite):
             self.num_img = 1
         self.image = pygame.image.load(f"{self.sprite_dir}{getattr(SpDrone, f"sp_img_{self.num_img}")}").convert_alpha()
         self.rect = self.image.get_rect()
-        self.rect.x = 1000
-        self.rect.y = 700
