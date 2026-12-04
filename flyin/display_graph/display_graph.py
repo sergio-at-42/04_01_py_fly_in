@@ -1,4 +1,5 @@
 from __future__ import annotations
+import time
 import pygame # type: ignore
 from pygame.locals import (  # type: ignore
     QUIT,
@@ -10,6 +11,7 @@ from flyin import RGBA
 from flyin.zone import Zone, Color
 from flyin.connection import Connection
 from flyin.drone import Drone
+from flyin.navigation import Navigation
 
 
 class DisplayGraph():
@@ -19,11 +21,8 @@ class DisplayGraph():
         self.running: bool = True
         self.resume: bool = False
         self.fps: int = 60
-        # self.window: pygame.Surface
-        # self.menu: pygame.Surface
-        # self.main_area: pygame.Surface
-        # self.resume_area: pygame.Surface
-        # self.screen: pygame.Surface
+        self.between: int = 120
+        self.num_between: int = 0
         self.clock: pygame.time.ClockType
 
         self.bg_window_file: str = "flyin/display_graph/bg_window.jpg"
@@ -65,6 +64,9 @@ class DisplayGraph():
         self.resume_area.blit(text, (
             (self.resume_area.get_width() - text.get_width()) // 2, 96))
 
+        Drone.reset()
+        self.display_window()
+
     def display_window(self) -> None:
 
         bg_center_x = int(
@@ -74,7 +76,8 @@ class DisplayGraph():
 
         self.running = True
         self.resume = False
-        
+        little_break: float = 0
+
         while self.running:
             # background display
             self.window.blit(self.bg_window, (bg_center_x, 0))
@@ -88,16 +91,27 @@ class DisplayGraph():
 
             # display drones
             self.display_drones()
-            
+
+            # move drones between positions
+            if self.num_between >= self.between:
+                self.num_between = 0
+                little_break = time.perf_counter()
+                Drone.fix_pos()
+                if Zone.end_hub is not None and len(Zone.end_hub.drones) < Drone.nb_drones:
+                    Navigation.next_turn()
+            else:
+                if little_break + 1 < time.perf_counter():
+                    self.num_between += 1
+
             # poll for events
             self.events()
 
-            ########################################################################################
-            pygame.draw.line(self.main_area, (255, 128, 0),
-                             (0, self.main_area.get_height() // 2),
-                             (self.main_area.get_width(), self.main_area.get_height() // 2),
-                             width=3)
-            ########################################################################################
+            # ########################################################################################
+            # pygame.draw.line(self.main_area, (255, 128, 0),
+            #                  (0, self.main_area.get_height() // 2),
+            #                  (self.main_area.get_width(), self.main_area.get_height() // 2),
+            #                  width=3)
+            # ########################################################################################
 
             # Display the resume area
             if self.resume:
@@ -112,7 +126,7 @@ class DisplayGraph():
             if self.resume:
                 self.resume_loop()
 
-            self.clock.tick(60)
+            self.clock.tick(self.fps)
 
         pygame.quit()
 
@@ -146,16 +160,24 @@ class DisplayGraph():
     def display_drones(self) -> None:
         nb_d: int = 0
         for d in Drone.fleet:
-            x: int = d.pos.pixel.x
-            y: int = d.pos.pixel.y
-            if d.pos in [Zone.start_hub, Zone.end_hub]:
-                x -= nb_d * 16
-                y -= nb_d * 16
-                nb_d += 1
             d.sprite.anim()
-            d.sprite.rect.x = x
-            d.sprite.rect.y = y
+            self.convert_drone_pos(d)
+            if self.between == 0:
+                d.sprite.rect.x -= nb_d * 16
+                d.sprite.rect.y -= nb_d * 16
+                nb_d += 1
+            # if d.pos in [Zone.start_hub, Zone.end_hub]:
+                # d.sprite.rect.x -= nb_d * 16
+                # d.sprite.rect.y -= nb_d * 16
+                # nb_d += 1
+            
             self.main_area.blit(d.sprite.image, d.sprite.rect)
+
+    def convert_drone_pos(self, drone: Drone) -> None:
+        x: int = int(((drone.pos.pixel.x - drone.prev_pos.pixel.x) / self.between) * self.num_between) + drone.prev_pos.pixel.x
+        y: int = int(((drone.pos.pixel.y - drone.prev_pos.pixel.y) / self.between) * self.num_between) + drone.prev_pos.pixel.y
+        drone.sprite.rect.x = x
+        drone.sprite.rect.y = y
 
     @classmethod
     def print_result(cls) -> None:

@@ -3,26 +3,26 @@ from flyin.drone import Drone
 from flyin.zone import Zone, ZoneType, HubType, Color
 from flyin.connection import Connection
 from flyin.link import Link
-from flyin.display_term import DisplayTerm
-from flyin.display_graph import DisplayGraph
+# from flyin.display_term import DisplayTerm
+# from flyin.display_graph import DisplayGraph
 
 
 class Navigation():
 
     nb_turn: int = 0
 
-    def __init__(self) -> None:
-        cls = type(self)
-        print()
-        DisplayTerm.display_drones_positions()
-        while Zone.end_hub is not None \
-                and len(Zone.end_hub.drones) < Drone.nb_drones:
-            cls.next_turn()
-        print()
-        DisplayTerm.print_result()
-        print()
+    # def __init__(self) -> None:
+    #     cls = type(self)
+    #     print()
+    #     DisplayTerm.display_drones_positions()
+    #     while Zone.end_hub is not None \
+    #             and len(Zone.end_hub.drones) < Drone.nb_drones:
+    #         cls.next_turn()
+    #     print()
+    #     DisplayTerm.print_result()
+    #     print()
 
-        DisplayGraph().display_window()
+    #     DisplayGraph().display_window()
 
 #################################################################################################################3
 
@@ -42,7 +42,7 @@ class Navigation():
                     if new_zone != d.pos:
                         d.move(new_zone)
                         fleet_to_move.remove(d)
-        DisplayTerm.display_drones_positions()
+        # DisplayTerm.display_drones_positions()
 
     @classmethod
     def path_finding(cls, drone: Drone, target: Zone | None = None) -> Zone:

@@ -26,8 +26,16 @@ class Drone():
         # Initialisation of the fleet only if startup position is defined
         if Zone.start_hub is not None:
             cls.fleet.clear()
+            for z in Zone.hubs.values():
+                z.drones.clear()
             for _ in range(cls.nb_drones):
                 Drone()
+
+    @classmethod
+    def fix_pos(cls) -> None:
+        # setup the previous position with the qctuql position
+        for d in cls.fleet:
+            d.prev_pos = d.pos
 
     def move(self, pos: Zone) -> None:
         for link in self.pos.connect: # type: ignore

@@ -60,7 +60,7 @@ run22 : $(VENV)
 	$(MAKE) clean
 run23 : $(VENV)
 	$(PYTHON) $(APP) $(MAPS23)
-	$(MAKE) clean
+	@$(MAKE) clean
 run31 : $(VENV)
 	$(PYTHON) $(APP) $(MAPS31)
 	$(MAKE) clean
@@ -82,15 +82,15 @@ install : $(VENV)
 
 # Remove temporary files or caches (e.g., __pycache__, .mypy_cache) to keep the activity environment clean.
 clean :
-	find . -type d -name "__pycache__" -exec rm --force --recursive {} +
-	find . -type d -name ".mypy_cache" -exec rm --force --recursive {} +
+	@find . -type d -name "__pycache__" -exec rm --force --recursive {} +
+	@find . -type d -name ".mypy_cache" -exec rm --force --recursive {} +
 
 # Remove temporary files or caches and python virtual environment.
 fclean : clean
-	rm --force --recursive $(VENV)
-	rm --force --recursive dist
-	rm --force --recursive build
-	rm --force *.spec
+	@rm --force --recursive $(VENV)
+	@rm --force --recursive dist
+	@rm --force --recursive build
+	@rm --force *.spec
 
 # flake8 . and mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 lint :

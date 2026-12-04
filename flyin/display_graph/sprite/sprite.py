@@ -1,5 +1,6 @@
 import time
 import pygame  # type: ignore
+from flyin.drone import Drone
 
 
 class Sprite(pygame.sprite.Sprite):  # type: ignore
@@ -16,12 +17,7 @@ class Sprite(pygame.sprite.Sprite):  # type: ignore
             f"{self.sprite_dir}{self.tardis}").convert_alpha()
         self.rect = self.image.get_rect()
 
-    @classmethod
-    def convert_pos(cls, grid_pos: tuple[int, int]) -> tuple[int, int]:
-        grid_x: int = 0
-        grid_y: int = 0
-        grid_x, grid_y = grid_pos
-        return ((grid_x * Maze.cell_size + 8, grid_y * Maze.cell_size + 8))
+
 
 
 class SpDrone(Sprite):
