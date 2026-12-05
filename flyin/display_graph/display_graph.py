@@ -1,5 +1,6 @@
 from __future__ import annotations
 import time
+from math import cos, pi, sin
 import pygame # type: ignore
 from pygame.locals import (  # type: ignore
     QUIT,
@@ -51,6 +52,10 @@ class DisplayGraph():
             z.pixel.x = (z.xy[0] - self.min_x) * self.ratio_x + self.decalage
             z.pixel.y = (z.xy[1] - self.min_y) * self.ratio_y + self.diagonale * (z.xy[0] - self.min_x) + self.decalage
 
+        # RESULT Area creation
+        self.result_area = pygame.Surface((400, 160), pygame.SRCALPHA)
+        self.result_area.fill(Color.ORANGE.rgb()._replace(a = 128))
+            
         # RESUME Area creation
         self.resume_area = pygame.Surface((400, 160), pygame.SRCALPHA)
         self.resume_area.fill((0, 96, 0, 128))
@@ -127,6 +132,8 @@ class DisplayGraph():
                 self.resume_loop()
 
             self.clock.tick(self.fps)
+            
+            self.display_result()
 
         pygame.quit()
 
@@ -143,6 +150,26 @@ class DisplayGraph():
             pygame.draw.circle(self.main_area, c, (z.pixel.x, z.pixel.y), s, width=16)
             c = c._replace(a = 255)
             pygame.draw.circle(self.main_area, c, (z.pixel.x, z.pixel.y), s, width=4)
+
+            p: float = pi/2
+            d: int = len(z.drones)
+            for _ in range(z.max_drones):
+                if d > 0:
+                    c = c._replace(a = 255)
+                    pygame.draw.circle(self.main_area, c, (z.pixel.x - cos(p) * s, z.pixel.y - sin(p) * s), 16)
+                else:
+                    c = c._replace(a = 128)
+                    pygame.draw.circle(self.main_area, c, (z.pixel.x - cos(p) * s, z.pixel.y - sin(p) * s), 16)
+                    c = c._replace(a = 255)
+                    pygame.draw.circle(self.main_area, c, (z.pixel.x - cos(p) * s, z.pixel.y - sin(p) * s), 16, width=4)
+                p += pi / 6
+                d -= 1
+
+            c = c._replace(a = 255)
+            font = pygame.font.Font(None, s * 4 // len(z.name))
+            text = font.render(z.name, True, c)
+            self.main_area.blit(text, text.get_rect(center=(z.pixel.x, z.pixel.y)))
+    
 
     def display_connections(self) -> None:
         for l in Connection.network.values():
@@ -179,28 +206,43 @@ class DisplayGraph():
         drone.sprite.rect.x = x
         drone.sprite.rect.y = y
 
-    @classmethod
-    def print_result(cls) -> None:
-        from flyin.navigation import Navigation
-        msg: str = f">>>   {Navigation.nb_turn}   <<<"
-        spc: str = " " * ((80 - len(msg)) // 2)
-        msg: str = spc + msg + spc
-        # empty_line: str = "".ljust(len(msg))
-        score: str = "SCORE   SCORE   SCORE   SCORE   SCORE   SCORE"
-        best: str = "THIS IS THE BEST CODE I HAVE NEVER SEEN BEFORE"
-        print(Color.NONE.ascii(), Color.BGCYAN.ascii(), Color.BLUE.ascii(), Color.DIMMED.ascii(), Color.BLINKING.ascii(), sep="", end="")
-        print(score.rjust((len(msg) + len(score)) // 2).ljust(len(msg)))
-        # print(empty_line)
-        print(Color.NONE.ascii(), Color.BGBLUE.ascii(), Color.CYAN.ascii(), sep="", end="")
-        # print(empty_line)
-        print(msg)
-        # print(empty_line)
-        print(Color.NONE.ascii(), Color.BGCYAN.ascii(), Color.BLUE.ascii(), Color.DIMMED.ascii(), Color.BLINKING.ascii(), sep="", end="")
-        # print(empty_line)
-        print(best.rjust((len(msg) + len(best)) // 2).ljust(len(msg)))
-        print(Color.NONE.ascii(), sep="", end="")
-        print()
+    def display_result(self) -> None:
+        # from flyin.navigation import Navigation
+        # msg: str = f">>>   {Navigation.nb_turn}   <<<"
+        # spc: str = " " * ((80 - len(msg)) // 2)
+        # msg: str = spc + msg + spc
+        # # empty_line: str = "".ljust(len(msg))
+        # score: str = "SCORE   SCORE   SCORE   SCORE   SCORE   SCORE"
+        # best: str = "THIS IS THE BEST CODE I HAVE NEVER SEEN BEFORE"
+        # print(Color.NONE.ascii(), Color.BGCYAN.ascii(), Color.BLUE.ascii(), Color.DIMMED.ascii(), Color.BLINKING.ascii(), sep="", end="")
+        # print(score.rjust((len(msg) + len(score)) // 2).ljust(len(msg)))
+        # # print(empty_line)
+        # print(Color.NONE.ascii(), Color.BGBLUE.ascii(), Color.CYAN.ascii(), sep="", end="")
+        # # print(empty_line)
+        # print(msg)
+        # # print(empty_line)
+        # print(Color.NONE.ascii(), Color.BGCYAN.ascii(), Color.BLUE.ascii(), Color.DIMMED.ascii(), Color.BLINKING.ascii(), sep="", end="")
+        # # print(empty_line)
+        # print(best.rjust((len(msg) + len(best)) // 2).ljust(len(msg)))
+        # print(Color.NONE.ascii(), sep="", end="")
+        # print()
 
+        # font = pygame.font.Font(None, 32)
+        # text = font.render("Press < ESC > to exit Fly-In", True,
+        #                     (255, 128, 0))
+        # self.resume_area.blit(text, (
+        #     (self.resume_area.get_width() - text.get_width()) // 2, 32))
+        # text = font.render("Press any other key to continue",
+        #                     True, (255, 128, 0))
+        # self.resume_area.blit(text, (
+        #     (self.resume_area.get_width() - text.get_width()) // 2, 96))
+
+        # Color.ORANGE.rgb()._replace(a = 64)
+        # font = pygame.font.Font(None, s * 4 // len(z.name))
+        # text = font.render(z.name, True, c)
+        # self.main_area.blit(text, text.get_rect(center=(z.pixel.x, z.pixel.y)))
+
+        self.main_area.blit(self.result_area, ((16 , self.main_area.get_height() - 250)))
 
     def events(self) -> None:
             # poll for events
